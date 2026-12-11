@@ -4,119 +4,142 @@
 #define MAX_RESIDENTS 100
 #define NAME_LENGTH 100
 #define ROOM_LENGTH 20
-#define MEAL_RATE 100.0  /* Change this to your rate per meal */
+#define MEAL_RATE 100.0
 
 typedef struct {
     char name[NAME_LENGTH];
     char roomNumber[ROOM_LENGTH];
     int mealsTaken;
+    double bill;
 } Resident;
 
 Resident residents[MAX_RESIDENTS];
 int residentCount = 0;
 
+/* Function to clear input buffer */
 void clearInputBuffer(void) {
     int ch;
-    while ((ch = getchar()) != '\n' && ch != EOF) {
-        /* Discard remaining input */
-    }
+    while ((ch = getchar()) != '\n' && ch != EOF);
 }
 
+/* FUNCTIONALITY 1: Add Resident */
 void addResident(void) {
     if (residentCount >= MAX_RESIDENTS) {
         printf("Resident list is full.\n");
         return;
     }
 
-    Resident resident;
+    printf("\nEnter resident name: ");
+    fgets(residents[residentCount].name, NAME_LENGTH, stdin);
+    residents[residentCount].name[
+        strcspn(residents[residentCount].name, "\n")] = '\0';
 
-    printf("Resident name: ");
-    if (fgets(resident.name, sizeof(resident.name), stdin) == NULL) {
-        printf("Could not read name.\n");
-        return;
-    }
-    resident.name[strcspn(resident.name, "\n")] = '\0';
+    printf("Enter room number: ");
+    fgets(residents[residentCount].roomNumber, ROOM_LENGTH, stdin);
+    residents[residentCount].roomNumber[
+        strcspn(residents[residentCount].roomNumber, "\n")] = '\0';
 
-    printf("Room number: ");
-    if (fgets(resident.roomNumber, sizeof(resident.roomNumber), stdin) == NULL) {
-        printf("Could not read room number.\n");
-        return;
-    }
-    resident.roomNumber[strcspn(resident.roomNumber, "\n")] = '\0';
-
-    printf("Meals taken: ");
-    if (scanf("%d", &resident.mealsTaken) != 1) {
-        printf("Please enter a valid whole number.\n");
+    printf("Enter meals taken: ");
+    if (scanf("%d", &residents[residentCount].mealsTaken) != 1) {
+        printf("Invalid meal count.\n");
         clearInputBuffer();
         return;
     }
     clearInputBuffer();
 
-    if (resident.mealsTaken < 0) {
-        printf("Meals taken cannot be negative.\n");
+    if (residents[residentCount].mealsTaken < 0) {
+        printf("Meals cannot be negative.\n");
         return;
     }
 
-    residents[residentCount] = resident;
+    residents[residentCount].bill = 0;
+
     residentCount++;
 
-    printf("Resident added successfully.\n");
+    printf("\nResident added successfully!\n");
 }
 
+/* FUNCTIONALITY 2: Calculate Bills */
+void calculateBills(void) {
+    int i;
+
+    for (i = 0; i < residentCount; i++) {
+        residents[i].bill =
+            residents[i].mealsTaken * MEAL_RATE;
+    }
+
+    printf("\nBills calculated successfully!\n");
+}
+
+/* FUNCTIONALITY 3: View All Residents with Bills */
 void viewResidents(void) {
     int i;
 
     if (residentCount == 0) {
-        printf("No residents have been added yet.\n");
+        printf("\nNo residents available.\n");
         return;
     }
 
-    printf("\n%-25s %-15s %-10s %10s\n",
-           "Name", "Room", "Meals", "Bill");
-    printf("---------------------------------------------------------------\n");
+    printf("\n---------- HOSTEL MESS BILL ----------\n");
+
+    printf("%-20s %-12s %-10s %-10s\n",
+           "Name", "Room No.", "Meals", "Bill");
+
+    printf("------------------------------------------------------\n");
 
     for (i = 0; i < residentCount; i++) {
-        double bill = residents[i].mealsTaken * MEAL_RATE;
-
-        printf("%-25s %-15s %-10d %10.2f\n",
+        printf("%-20s %-12s %-10d Rs.%-8.2f\n",
                residents[i].name,
                residents[i].roomNumber,
                residents[i].mealsTaken,
-               bill);
+               residents[i].bill);
     }
 
-    printf("\nRate per meal: %.2f\n", MEAL_RATE);
+    printf("\nRate per meal: Rs. %.2f\n", MEAL_RATE);
 }
 
+/* MAIN FUNCTION */
 int main(void) {
     int choice;
 
     while (1) {
-        printf("\nHostel Mess Bill\n");
-        printf("1. Add resident\n");
-        printf("2. View all residents and bills\n");
-        printf("3. Exit\n");
-        printf("Choose an option: ");
+        printf("\n===== HOSTEL MESS BILL SYSTEM =====\n");
+        printf("1. Add Resident\n");
+        printf("2. Calculate Bills\n");
+        printf("3. View All Residents with Bills\n");
+        printf("4. Exit\n");
+
+        printf("\nEnter your choice: ");
 
         if (scanf("%d", &choice) != 1) {
-            printf("Please enter 1, 2, or 3.\n");
+            printf("Invalid input!\n");
             clearInputBuffer();
             continue;
         }
+
         clearInputBuffer();
 
         switch (choice) {
             case 1:
                 addResident();
                 break;
+
             case 2:
+                calculateBills();
+                break;
+
+            case 3:
                 viewResidents();
                 break;
-            case 3:
-                printf("Goodbye!\n");
+
+            case 4:
+                printf("Thank you!\n");
                 return 0;
+
             default:
-                printf("Invalid option. Choose 1, 2, or 3.\n");
+                printf("Invalid choice! Try again.\n");
         }
     }
+
+    return 0;
 }
